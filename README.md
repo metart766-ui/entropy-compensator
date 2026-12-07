@@ -1,109 +1,78 @@
-# Entropy Compensator: The Mathematics of Existence
-# (原名: 递弱代偿理论验证系统)
+# 递弱代偿实验室 · Entropy Compensator
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![React](https://img.shields.io/badge/react-18.0+-61dafb.svg)](https://reactjs.org/)
-[![Science](https://img.shields.io/badge/Science-Complexity-purple.svg)]()
+用元胞自动机检验王东岳《物演通论》中的递弱代偿假设。沿同一个种群的演化轨迹，比较保留和关闭额外资源获取功能后的存续率，观察系统的自存能力和代偿收益如何变化。
 
-> **"The degree of existence of all things declines over time; complexity is merely a compensatory measure to resist this decline."** — Wang Dongyue
->
-> ("万物存在度的递减，是宇宙演化的根本方向；而代偿度的增加，只是为了对抗这种递减的权宜之计。" —— 王东岳)
+[先导实验报告](wandongyu-viz/src/data/paired-pilot/report.md) · [逐种子结果 CSV](wandongyu-viz/src/data/paired-pilot/pairs.csv) · [实验配置](wandongyu-viz/src/data/paired-pilot/config.json)
 
-## 🌌 Project Background (项目背景)
+## 先导实验
 
-This project is a computational verification of the philosophical theory **"The Theory of Progressive Compensation" (递弱代偿)** proposed by Chinese philosopher Wang Dongyue.
+实验用 8 个独立随机种子，在两种模型的早期、中期和晚期分别进行配对，得到 48 组有效结果。每组共享起始条件和随机抽样，在暂停繁殖的条件下比较原队列 24 步后的存续率。
 
-### The Philosophical Core (理论核心)
-Wang argues that the evolution of the universe (from atoms to cells, to organisms, to human society) is not a process of "progress" in the traditional sense, but a process of **degeneration in existence**.
-*   **Weakening Existence ($P \downarrow$)**: As entities evolve, they become more dependent on external conditions and less stable. An atom is stable for billions of years; a human civilization can collapse in centuries.
-*   **Compensatory Complexity ($C \uparrow$)**: To survive this weakening, entities must develop complex structures (attributes, capabilities, technologies) to compensate for their lack of intrinsic stability.
+在基础可靠性独立演化的模型中，晚期保留代偿的存续率为 **27.34%**，比关闭代偿高 **8.59 个百分点**。关闭代偿后的存续率由早期的 **17.19%** 变为晚期的 **18.75%**。在这组模型、参数和观测窗口下，实验测到了代偿收益，自存能力下降的预测未获支持。
 
-### The Mathematical Mapping (建模映射)
-We translate this philosophy into a **Cellular Automata** model:
+![两个模型在三个阶段保留或关闭代偿后的平均存续率](wandongyu-viz/src/data/paired-pilot/pilot-figure.png)
 
-| Philosophy Concept | Simulation Variable | Mathematical Definition |
-| :--- | :--- | :--- |
-| **Existence Degree ($P$)** | **Survival Probability** | $P = r^n$ (Serial) or $1-(1-r)^n$ (Parallel) |
-| **Compensation Degree ($C$)** | **Complexity Level** | $C = n$ (Number of components/attributes) |
-| **Maintenance Cost** | **Energy Consumption** | $Cost \propto C^\gamma$ (Super-linear metabolic cost) |
-| **Evolution** | **Mutation & Selection** | Agents mutate $C$ to gain resources but pay reliability costs |
+这里用关闭代偿后的短期存续率作为自存能力的代理指标。检验原著的存在阈公式 $E_d + C_d = T_s$，还需要建立可独立测量且尺度可比的存在度和代偿度指标。 [《物演通论》第十九章](https://www.wuyantonglun.org/2022/655.html) · [第三十四章](https://www.wuyantonglun.org/2023/1742.html)
 
----
+## 本地启动
 
-## 📸 Interactive Dashboard (可视化看板)
+### 浏览配对结果
 
-We built a modern, interactive lab interface powered by React & Ant Design.
+配对实验看板内置先导数据，支持切换模型、查看各阶段逐种子结果，以及下载报告、图表、数据和运行配置。前端启动后即可浏览。
 
-### 1. Evolution Monitor (实时演化监控)
-![Dashboard Overview](wandongyu-viz/public/images/basic_experiment_time_series.png)
-*Real-time tracking of the Inverse Correlation between Existence ($P$) and Complexity ($C$).*
-
-### 2. Phase Transition Map (相变图谱)
-![Phase Diagram](wandongyu-viz/public/images/phase_diagram.png)
-*Identifying the "Edge of Chaos" where systems collapse under the weight of their own complexity.*
-
----
-
-## 🧬 Key Findings (核心发现)
-
-1.  **The Iron Law of Decay (递弱铁律)**
-    *   Simulations consistently show that as agents evolve to be more complex (higher $C$) to acquire resources, their system reliability ($P$) inevitably decreases.
-    *   **Equation Verified**: $P \times C \approx k$ (Conservation of Existence).
-
-2.  **The Redundancy Paradox (冗余悖论) [NEW]**
-    *   We introduced a **Parallel Strategy** (Redundancy) to challenge the theory.
-    *   **Result**: While redundancy increases reliability ($P \uparrow$) initially, it drastically increases energy consumption ($Cost \uparrow$). The system eventually collapses not from failure, but from **resource exhaustion**.
-    *   *Conclusion: You can't cheat Thermodynamics.*
-
-3.  **Antifragility in Chaos (火星模式的反脆弱性)**
-    *   In extreme environments ("Mars Mode" with exponential volatility), simple systems survival longer than complex ones.
-    *   *Musk's Philosophy Verified: "The best part is no part."*
-
----
-
-## 🚀 Quick Start
-
-### 1. Clone
 ```bash
 git clone https://github.com/metart766-ui/i-ruo-dai-chang.git
-cd i-ruo-dai-chang
-```
-
-### 2. Run Simulation (Python)
-```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-
-# Start the simulation engine
-python3 server.py
-```
-
-### 3. Launch UI (React)
-```bash
-cd wandongyu-viz
-npm install
+cd i-ruo-dai-chang/wandongyu-viz
+npm ci
 npm run dev
 ```
-Open `http://localhost:5173` to explore the universe of decline.
 
----
+打开 `http://localhost:5173`。
 
-## 📂 Architecture
+### 复现实验或运行仿真
 
-*   `siyan_experiment.py`: Core evolution engine (Cellular Automata).
-*   `mars_mode_stress_test.py`: Extreme environment stress testing.
-*   `singularity_evolution.py`: AI/Refactoring mechanism simulation.
-*   `wandongyu-viz/`: Frontend dashboard (React + AntV).
+在仓库根目录创建 Python 环境。安装和复现已在 Python 3.14、Node.js 24 上验证。
 
----
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python paired_compensation_experiment.py --output experiment_runs/paired_pilot
+```
 
-## 🤝 Contributing
+输出目录包含 `pairs.csv` 和 `config.json`。每次复现请指定新的输出目录。运行 `python paired_compensation_experiment.py --help` 可查看种子、演化阶段、观测步数和资源供给等参数。
 
-We welcome philosophers, mathematicians, and coders!
-Whether you want to challenge the theory or optimize the simulation, PRs are welcome.
+如需在看板的「仿真总览」中运行新仿真，在另一个终端从仓库根目录启动后端。
 
-## 📜 License
+```bash
+source .venv/bin/activate
+python -m uvicorn server:app --host 127.0.0.1 --port 8000
+```
 
-MIT License
+部分独立分析和性能脚本还依赖 `scipy`、`psutil` 或 `tqdm`。
+
+## 项目结构
+
+| 路径 | 内容 |
+| --- | --- |
+| [`siyan_experiment.py`](siyan_experiment.py) | 元胞自动机、资源场、繁殖与死亡规则 |
+| [`paired_compensation_experiment.py`](paired_compensation_experiment.py) | 保留和关闭资源获取代偿的配对实验 |
+| [`mars_mode_stress_test.py`](mars_mode_stress_test.py) | 随时间增大环境扰动的压力测试 |
+| [`singularity_evolution.py`](singularity_evolution.py) | 结构重构干预 |
+| [`server.py`](server.py) | FastAPI 仿真接口 |
+| [`wandongyu-viz/`](wandongyu-viz/) | React 看板、预计算数据和先导报告 |
+| [`tests/`](tests/) | 策略、环境和配对复现测试 |
+
+在仓库根目录运行后端测试。
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## 参与讨论
+
+欢迎在 Issues 提交可复现的反例、不同的指标定义或模型改进。请附上运行配置、随机种子和用于比较的结果。
+
+## 许可证
+
+MIT

@@ -195,9 +195,13 @@ class SiyanSimulator:
         
         for i in range(target_count):
             x, y = positions[i]
-            individual = Individual(x, y, self.initial_complexity, self.initial_energy, self.strategy)
+            individual = self.create_individual(x, y, self.initial_complexity)
             self.grid[x][y] = individual
             self.individuals.append(individual)
+
+    def create_individual(self, x: int, y: int, complexity: int,
+                          parent: Optional[Individual] = None) -> Individual:
+        return Individual(x, y, complexity, self.initial_energy, self.strategy)
     
     def get_neighbors(self, x: int, y: int) -> List[Tuple[int, int]]:
         """获取邻居位置（8邻域）"""
@@ -219,8 +223,8 @@ class SiyanSimulator:
                 empty_neighbors.append((nx, ny))
         return empty_neighbors
     
-    def simulation_step(self):
-        """执行一步模拟"""
+    def simulation_step(self, survival_draws: Optional[np.ndarray] = None):
+        """执行一步模拟，可传入每个位置用于故障和环境判定的随机数。"""
         self.step_count += 1
         
         # 更新环境
@@ -257,7 +261,8 @@ class SiyanSimulator:
             
             # 3. 可靠性生存判定
             survival_prob = individual.get_reliability_survival_prob(self.r, self.n0, self.n_scale)
-            if random.random() > survival_prob:
+            reliability_draw = random.random() if survival_draws is None else survival_draws[x, y, 0]
+            if reliability_draw > survival_prob:
                 individual.alive = False
                 dead_individuals.append(individual)
                 self.grid[x][y] = None
@@ -265,7 +270,8 @@ class SiyanSimulator:
             
             # 4. 环境敏感性生存判定
             death_prob = individual.get_environment_death_prob(self.base_death, self.beta, delta_e)
-            if random.random() < death_prob:
+            environment_draw = random.random() if survival_draws is None else survival_draws[x, y, 1]
+            if environment_draw < death_prob:
                 individual.alive = False
                 dead_individuals.append(individual)
                 self.grid[x][y] = None
@@ -307,7 +313,7 @@ class SiyanSimulator:
                             new_complexity = max(1, new_complexity - 1)
                     
                     # 创建新个体
-                    new_individual = Individual(nx, ny, new_complexity, self.initial_energy, self.strategy)
+                    new_individual = self.create_individual(nx, ny, new_complexity, parent=individual)
                     new_individuals.append(new_individual)
                     self.grid[nx][ny] = new_individual
                     

@@ -7,6 +7,7 @@ import pandas as pd
 from singularity_evolution import SingularitySimulator
 from siyan_experiment import SiyanSimulator
 import uvicorn
+import random
 import threading
 
 app = FastAPI(title="Wandongyu Simulation API", description="递弱代偿理论仿真后端")
@@ -65,13 +66,12 @@ async def run_simulation(config: SimulationConfig):
     try:
         if config.seed is not None:
             np.random.seed(config.seed)
-            import random
             random.seed(config.seed)
             
         # 准备参数
-        params = config.dict()
+        params = dict(config)
         steps = params.pop('steps')
-        seed = params.pop('seed')
+        params.pop('seed')
         
         # 移除不在构造函数中的参数
         # SingularitySimulator 的构造函数接受 enable_singularity, refactor_threshold, refactor_cost 和 **kwargs
@@ -139,12 +139,16 @@ async def run_simulation(config: SimulationConfig):
             # Universe B = 'darwin' (Darwinian World) - 我们刚才在 siyan_experiment.py 里加了 'darwin' 策略
             
             # Universe A
+            environment_state = np.random.get_state()
+            population_state = random.getstate()
             params_a = sim_params.copy()
             params_a['strategy'] = 'serial'
             sim_a = SingularitySimulator(**params_a)
             sim_a.run_simulation(steps)
             
             # Universe B
+            np.random.set_state(environment_state)
+            random.setstate(population_state)
             params_b = sim_params.copy()
             params_b['strategy'] = 'darwin' # 必须确保 SiyanSimulator 支持这个
             sim_b = SingularitySimulator(**params_b)

@@ -77,9 +77,7 @@ class MarsModeStressTest:
             # 在火星模式下，环境不仅是随机的，而且随机的幅度在变大
             current_volatility = 0.2 * (env_params['volatility_growth'] ** step)
             
-            # 强制修改实验内部的环境波动
-            # 注意：这里我们侵入式地修改环境参数，模拟外部气候恶化
-            experiment.env_volatility = current_volatility
+            experiment.environment.env_sigma = current_volatility
             
             # 2. 执行一步演化
             experiment.simulation_step()

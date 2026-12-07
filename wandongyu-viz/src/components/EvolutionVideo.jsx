@@ -7,7 +7,7 @@ const { Title, Text } = Typography;
 
 export const EvolutionVideo = ({ data, config }) => {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
+  const { durationInFrames } = useVideoConfig();
 
   // Safety check
   if (!data || data.length === 0) {

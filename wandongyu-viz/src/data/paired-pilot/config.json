@@ -1,0 +1,53 @@
+{
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108
+  ],
+  "stages": [
+    0,
+    60,
+    120
+  ],
+  "assay": {
+    "cohort_size": 16,
+    "steps": 24,
+    "resource_mean": 0.2,
+    "initial_energy": 2.0
+  },
+  "models": {
+    "coupled": {
+      "grid_size": 12,
+      "initial_complexity": 2,
+      "r": 0.98,
+      "p_up": 0.05,
+      "p_down": 0.052631578947368425,
+      "gamma": 1.5,
+      "beta": 0.5,
+      "n_scale": 0.6
+    },
+    "independent": {
+      "grid_size": 12,
+      "initial_complexity": 2,
+      "r": 0.98,
+      "p_up": 0.05,
+      "p_down": 0.052631578947368425,
+      "gamma": 0.0,
+      "beta": 0.5,
+      "n_scale": 0.0
+    }
+  },
+  "independent_reliability": {
+    "mutation_rate": 0.1,
+    "mutation_step": 0.01
+  },
+  "runtime": {
+    "python": "3.14.7",
+    "numpy": "2.5.5"
+  }
+}

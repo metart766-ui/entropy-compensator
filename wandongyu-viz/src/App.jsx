@@ -2,9 +2,11 @@ import React, { useState, useMemo } from 'react';
 import { Player } from '@remotion/player';
 import { EvolutionVideo } from './components/EvolutionVideo';
 import { PromoVideo } from './components/PromoVideo';
+import PairedPilot from './components/PairedPilot';
+import './App.css';
 import { 
-  Layout, Menu, Card, Statistic, Row, Col, Form, InputNumber, 
-  Switch, Button, Slider, Typography, Tag, Space, Alert, Spin,
+  Card, Statistic, Row, Col, Form, InputNumber,
+  Switch, Button, Slider, Typography, Tag, Space, Alert,
   theme, ConfigProvider, Select, Radio, Timeline, Descriptions, Badge, Divider,
   Segmented
 } from 'antd';
@@ -23,21 +25,22 @@ import {
   BuildOutlined,
   ClockCircleOutlined,
   CheckCircleOutlined,
-  ExclamationCircleOutlined
+  ExclamationCircleOutlined,
+  GithubOutlined,
+  BarChartOutlined,
 } from '@ant-design/icons';
 
 // Import data
 import reportData from './data/report.json';
 import defaultTimeSeriesData from './data/time_series.json';
 
-const { Header, Content, Sider } = Layout;
 const { Title, Text, Paragraph } = Typography;
 
 // 配置 Ant Design 主题
 const themeConfig = {
   algorithm: theme.defaultAlgorithm,
   token: {
-    colorPrimary: '#1677ff',
+    colorPrimary: '#18634f',
     borderRadius: 8,
   },
 };
@@ -463,9 +466,10 @@ const ExperimentReport = ({ stats, config, timeSeries }) => {
 };
 
 function App() {
-  const [activeMenu, setActiveMenu] = useState('overview');
+  const [activeMenu, setActiveMenu] = useState('pilot');
   const [timeSeriesData, setTimeSeriesData] = useState(defaultTimeSeriesData);
   const [loading, setLoading] = useState(false);
+  const [simulationError, setSimulationError] = useState('');
   const [videoMode, setVideoMode] = useState('replay'); // 'replay' | 'promo'
   
   // 默认配置
@@ -500,6 +504,7 @@ function App() {
 
   const runSimulation = async () => {
     setLoading(true);
+    setSimulationError('');
     try {
       const response = await fetch('http://localhost:8000/run_simulation', {
         method: 'POST',
@@ -511,7 +516,7 @@ function App() {
       
       const result = await response.json();
       
-      if (result.status === 'success') {
+      if (response.ok && result.status === 'success' && result.data?.length) {
         setTimeSeriesData(result.data);
         
         const lastStep = result.data[result.data.length - 1];
@@ -540,11 +545,10 @@ function App() {
             });
         }
       } else {
-        Alert.error('模拟失败', result.detail);
+        setSimulationError(typeof result.detail === 'string' ? result.detail : '模拟未返回可用的演化数据。');
       }
-    } catch (error) {
-      console.error('Error running simulation:', error);
-      alert('运行模拟时出错，请确保后端服务已启动');
+    } catch {
+      setSimulationError('无法连接本地仿真服务。启动 Python 后端后再运行。');
     } finally {
       setLoading(false);
     }
@@ -559,59 +563,50 @@ function App() {
   }, [timeSeriesData]);
 
   const menuItems = [
-    { key: 'overview', icon: <DashboardOutlined />, label: '总览看板' },
+    { key: 'pilot', icon: <BarChartOutlined />, label: '配对实验' },
+    { key: 'overview', icon: <DashboardOutlined />, label: '仿真总览' },
     { key: 'charts', icon: <LineChartOutlined />, label: '演化分析' },
     { key: 'phase', icon: <ExperimentOutlined />, label: '相变图谱' },
     { key: 'video', icon: <PlayCircleOutlined />, label: '视频回放' },
-    { key: 'report', icon: <FileTextOutlined />, label: '实验报告' },
+    { key: 'report', icon: <FileTextOutlined />, label: '单次运行结果' },
   ];
 
   return (
     <ConfigProvider theme={themeConfig}>
-      <Layout style={{ minHeight: '100vh' }}>
-        <Sider theme="light" width={220} className="shadow-md z-10">
-          <div className="p-4 flex items-center gap-2 border-b">
-            <div className="bg-blue-600 p-1.5 rounded text-white">
-              <ExperimentOutlined style={{ fontSize: '20px' }} />
-            </div>
-            <div>
-              <Title level={5} style={{ margin: 0 }}>递弱代偿</Title>
-              <Text type="secondary" style={{ fontSize: '10px' }}>Simulatior v1.0</Text>
-            </div>
+      <div className="lab-shell">
+        <aside className="lab-sidebar">
+          <div className="lab-brand">
+            <span className="lab-brand-icon" aria-hidden="true"><ExperimentOutlined /></span>
+            <div><strong>递弱代偿</strong><span>演化实验室</span></div>
           </div>
-          <Menu
-            mode="inline"
-            selectedKeys={[activeMenu]}
-            onClick={({ key }) => setActiveMenu(key)}
-            items={menuItems}
-            style={{ borderRight: 0, marginTop: '10px' }}
-          />
-        </Sider>
-        
-        <Layout className="bg-gray-50">
-          <Header className="bg-white px-6 flex justify-between items-center shadow-sm h-16">
-            <Title level={4} style={{ margin: 0 }}>
-              {menuItems.find(i => i.key === activeMenu)?.label}
-            </Title>
-            <Space>
-               {loading && <Spin />}
-               <Tag color={loading ? "processing" : "success"}>
-                 {loading ? "计算中..." : "系统就绪"}
-               </Tag>
-               <Text type="secondary" style={{ fontSize: '12px' }}>
-                 最后更新: {new Date().toLocaleTimeString()}
-               </Text>
-            </Space>
-          </Header>
-          
-          <Content className="p-6 overflow-y-auto">
-            {/* Always show config on top for quick access, or move to drawer if needed */}
-            <ConfigForm config={config} setConfig={setConfig} onRun={runSimulation} loading={loading} />
+          <nav className="lab-nav" aria-label="实验室导航">
+            {menuItems.map(({ key, icon, label }) => (
+              <button type="button" key={key} aria-current={key === activeMenu ? 'page' : undefined} onClick={() => setActiveMenu(key)}>
+                <span aria-hidden="true">{icon}</span><span>{label}</span>
+              </button>
+            ))}
+          </nav>
+          <a className="lab-source" href="https://github.com/metart766-ui/i-ruo-dai-chang" target="_blank" rel="noreferrer">
+            <GithubOutlined aria-hidden="true" /> 项目源码
+          </a>
+        </aside>
+
+        <main className={`lab-main${activeMenu === 'pilot' ? ' lab-main-pilot' : ''}`}>
+          {activeMenu === 'pilot' && <PairedPilot />}
+
+          {activeMenu !== 'pilot' && (
+            <header className="lab-view-heading">
+              <h1>{menuItems.find(item => item.key === activeMenu)?.label}</h1>
+              {loading && <Tag color="processing">计算中</Tag>}
+            </header>
+          )}
 
             {activeMenu === 'overview' && (
               <Space direction="vertical" size="large" style={{ width: '100%' }}>
+                <ConfigForm config={config} setConfig={setConfig} onRun={runSimulation} loading={loading} />
+                {simulationError && <Alert type="error" showIcon title={simulationError} />}
                 <Row gutter={[16, 16]}>
-                  <Col span={6}>
+                  <Col xs={12} xl={6}>
                     <StatCard 
                       title="系统存活率" 
                       value={currentStats.alive_ratio * 100} 
@@ -620,7 +615,7 @@ function App() {
                       loading={loading}
                     />
                   </Col>
-                  <Col span={6}>
+                  <Col xs={12} xl={6}>
                     <StatCard 
                       title="平均代偿度 (C)" 
                       value={currentStats.c_mean} 
@@ -628,7 +623,7 @@ function App() {
                       loading={loading}
                     />
                   </Col>
-                  <Col span={6}>
+                  <Col xs={12} xl={6}>
                     <StatCard 
                       title="平均存在度 (P)" 
                       value={currentStats.p_mean_serial} 
@@ -636,9 +631,9 @@ function App() {
                       loading={loading}
                     />
                   </Col>
-                  <Col span={6}>
+                  <Col xs={12} xl={6}>
                     <StatCard 
-                      title="P×C 守恒积" 
+                      title="可靠性与复杂度的乘积"
                       value={currentStats.pc_serial} 
                       color="#fa8c16"
                       loading={loading}
@@ -647,7 +642,7 @@ function App() {
                 </Row>
 
                 <Row gutter={[16, 16]}>
-                  <Col span={12}>
+                  <Col xs={24} lg={12}>
                     <Card title="P vs C 演化轨迹" bordered={false} className="shadow-sm">
                       <div style={{ height: 350 }}>
                         <ResponsiveContainer width="100%" height="100%">
@@ -661,11 +656,11 @@ function App() {
                         </ResponsiveContainer>
                       </div>
                       <Paragraph type="secondary" className="text-center mt-2">
-                        验证核心假设：代偿度(C)增加导致存在度(P)下降
+                        展示当前模型设定下可靠性与复杂度的关系。
                       </Paragraph>
                     </Card>
                   </Col>
-                  <Col span={12}>
+                  <Col xs={24} lg={12}>
                     <Card title="关键指标时间演化" bordered={false} className="shadow-sm">
                       <div style={{ height: 350 }}>
                         <ResponsiveContainer width="100%" height="100%">
@@ -715,12 +710,12 @@ function App() {
                   </div>
                 </Card>
                 <Row gutter={[16, 16]}>
-                  <Col span={12}>
+                  <Col xs={24} lg={12}>
                     <Card title="静态分析：时间序列概览" bordered={false}>
                       <img src="/images/basic_experiment_time_series.png" style={{ width: '100%' }} alt="Time Series" />
                     </Card>
                   </Col>
-                  <Col span={12}>
+                  <Col xs={24} lg={12}>
                     <Card title="静态分析：长期演化" bordered={false}>
                       <img src="/images/long_term_evolution.png" style={{ width: '100%' }} alt="Long Term" />
                     </Card>
@@ -731,12 +726,12 @@ function App() {
 
             {activeMenu === 'phase' && (
               <Row gutter={[16, 16]}>
-                 <Col span={12}>
+                 <Col xs={24} lg={12}>
                     <Card title="参数敏感性热力图" bordered={false}>
                       <img src="/images/parameter_sensitivity_heatmap.png" style={{ width: '100%', borderRadius: 8 }} alt="Sensitivity" />
                     </Card>
                  </Col>
-                 <Col span={12}>
+                 <Col xs={24} lg={12}>
                     <Card title="系统相图 (Phase Diagram)" bordered={false}>
                       <img src="/images/phase_diagram.png" style={{ width: '100%', borderRadius: 8 }} alt="Phase Diagram" />
                     </Card>
@@ -800,9 +795,8 @@ function App() {
             {activeMenu === 'report' && (
               <ExperimentReport stats={currentStats} config={config} timeSeries={timeSeriesData} />
             )}
-          </Content>
-        </Layout>
-      </Layout>
+        </main>
+      </div>
     </ConfigProvider>
   );
 }

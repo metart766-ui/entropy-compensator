@@ -12,8 +12,8 @@ class SingularityIndividual(Individual):
     拥有'奇点'能力的个体
     具备 Neuralink/Refactoring 能力，可以主动降低自身熵(复杂度)
     """
-    def __init__(self, x, y, complexity=1, energy=5.0):
-        super().__init__(x, y, complexity, energy)
+    def __init__(self, x, y, complexity=1, energy=5.0, strategy='serial'):
+        super().__init__(x, y, complexity, energy, strategy)
         self.refactored_count = 0
 
     def refactor(self, efficiency=0.5, cost=2.0):
@@ -46,21 +46,10 @@ class SingularitySimulator(SiyanSimulator):
         # 扩展历史记录
         self.history['singularity_events'] = []
 
-    def initialize_individuals(self):
-        """重写初始化，使用 SingularityIndividual"""
-        target_count = int(self.grid_size * self.grid_size * self.initial_density)
-        positions = [(x, y) for x in range(self.grid_size) for y in range(self.grid_size)]
-        random.shuffle(positions)
-        
-        for i in range(target_count):
-            x, y = positions[i]
-            # 使用新的个体类
-            if self.enable_singularity:
-                individual = SingularityIndividual(x, y, self.initial_complexity, self.initial_energy)
-            else:
-                individual = Individual(x, y, self.initial_complexity, self.initial_energy)
-            self.grid[x][y] = individual
-            self.individuals.append(individual)
+    def create_individual(self, x, y, complexity, parent=None):
+        if self.enable_singularity:
+            return SingularityIndividual(x, y, complexity, self.initial_energy, self.strategy)
+        return super().create_individual(x, y, complexity, parent)
 
     def simulation_step(self):
         """重写步进逻辑，加入奇点干预"""
@@ -80,12 +69,6 @@ class SingularitySimulator(SiyanSimulator):
         
         self.singularity_events += current_events
         self.history['singularity_events'].append(current_events)
-
-    def record_statistics(self):
-        super().record_statistics()
-        # 确保新字段长度一致
-        if len(self.history['singularity_events']) < len(self.history['step']):
-            self.history['singularity_events'].append(0)
 
 def run_comparison_experiment():
     """运行对照实验：自然演化 vs 奇点干预"""
