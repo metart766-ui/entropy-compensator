@@ -21,8 +21,8 @@
 配对实验看板内置先导数据，支持切换模型、查看各阶段逐种子结果，以及下载报告、图表、数据和运行配置。前端启动后即可浏览。
 
 ```bash
-git clone https://github.com/metart766-ui/i-ruo-dai-chang.git
-cd i-ruo-dai-chang/wandongyu-viz
+git clone https://github.com/metart766-ui/entropy-compensator.git
+cd entropy-compensator/wandongyu-viz
 npm ci
 npm run dev
 ```

@@ -241,7 +241,7 @@ $$P = 1 - (1-r)^n$$
 *   🧪 **Genesis Mode**: 一键重现生命起源。
 *   🌌 **Multiverse A/B Test**: 亲手对比达尔文与王东岳的理论差异。
 
-**GitHub**: [https://github.com/metart766-ui/i-ruo-dai-chang](https://github.com/metart766-ui/i-ruo-dai-chang)
+**GitHub** · [Entropy Compensator](https://github.com/metart766-ui/entropy-compensator)
 
 如果你也是个不信邪的程序员，欢迎 Clone 下来，试着调调参数（比如把 Gamma 调低点，或者开启“奇点模式”）。
 看看你能不能在这个残酷的数学模型里，帮人类文明找到一条**逆天改命**的出路。

@@ -68,7 +68,7 @@ const Outro = () => {
           Open Source on GitHub
         </h2>
         <h3 style={{ color: '#1677ff', fontSize: 30 }}>
-          github.com/metart766-ui/i-ruo-dai-chang
+          github.com/metart766-ui/entropy-compensator
         </h3>
       </AbsoluteFill>
     );

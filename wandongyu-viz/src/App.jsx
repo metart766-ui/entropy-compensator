@@ -586,7 +586,7 @@ function App() {
               </button>
             ))}
           </nav>
-          <a className="lab-source" href="https://github.com/metart766-ui/i-ruo-dai-chang" target="_blank" rel="noreferrer">
+          <a className="lab-source" href="https://github.com/metart766-ui/entropy-compensator" target="_blank" rel="noreferrer">
             <GithubOutlined aria-hidden="true" /> 项目源码
           </a>
         </aside>
