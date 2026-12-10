@@ -1,5 +1,7 @@
 # React + Vite
 
+运行 `npm ci` 和 `npm run dev` 后，打开 Vite 输出的地址。从导航栏进入「AI 代偿预测」，或在地址末尾加上 `/#ai-forecast`，即可调整 AI 扩散、任务委托比例和技能折损，查看 2030 与 2035 年末的情景结果。 [预测模型和数据口径](../docs/ai-compensation-forecast.md)
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

@@ -1,8 +1,16 @@
 # 递弱代偿实验室 · Entropy Compensator
 
-用元胞自动机检验王东岳《物演通论》中的递弱代偿假设。沿同一个种群的演化轨迹，比较保留和关闭额外资源获取功能后的存续率，观察系统的自存能力和代偿收益如何变化。
+用可复现的模型研究王东岳《物演通论》中的递弱代偿。元胞自动机实验比较开启与关闭资源获取代偿后的存续率。AI 工作预测用调查校准辅助工时，估算不同委托方式下的离线能力与停用损失。
 
 [先导实验报告](wandongyu-viz/src/data/paired-pilot/report.md) · [逐种子结果 CSV](wandongyu-viz/src/data/paired-pilot/pairs.csv) · [实验配置](wandongyu-viz/src/data/paired-pilot/config.json)
+
+## AI 时代的工作代偿预测
+
+以美国 18–64 岁受雇者为对象。在趋势延续、45% 辅助任务委托给 AI 的情景下，2035 年末 AI 辅助工时占 **19.7%**，委托工时折算占总工时 **8.9%**，短时停用 AI 的模拟产出损失为 **7.1%**。技能折损是情景假设。
+
+![AI 辅助工时、离线任务能力与短时停用损失的情景曲线](docs/images/ai-compensation-forecast.png)
+
+看板的「AI 代偿预测」可调扩散速度、任务委托比例与技能折损假设，并比较 2030 和 2035 年末的结果。 [模型与回测报告](docs/ai-compensation-forecast.md) · [本地启动](#本地启动)
 
 ## 先导实验
 
@@ -16,9 +24,9 @@
 
 ## 本地启动
 
-### 浏览配对结果
+### 打开交互看板
 
-配对实验看板内置先导数据，支持切换模型、查看各阶段逐种子结果，以及下载报告、图表、数据和运行配置。前端启动后即可浏览。
+看板内置 AI 预测和配对实验的数据。前端启动后即可切换情景、浏览曲线或下载配对实验的原始结果。
 
 ```bash
 git clone https://github.com/metart766-ui/entropy-compensator.git
@@ -27,7 +35,7 @@ npm ci
 npm run dev
 ```
 
-打开 `http://localhost:5173`。
+打开 `http://localhost:5173`，从导航栏选择「AI 代偿预测」，或直接访问 `http://localhost:5173/#ai-forecast`。
 
 ### 复现实验或运行仿真
 
@@ -57,10 +65,11 @@ python -m uvicorn server:app --host 127.0.0.1 --port 8000
 | --- | --- |
 | [`siyan_experiment.py`](siyan_experiment.py) | 元胞自动机、资源场、繁殖与死亡规则 |
 | [`paired_compensation_experiment.py`](paired_compensation_experiment.py) | 保留和关闭资源获取代偿的配对实验 |
+| [`ai_compensation_forecast.py`](ai_compensation_forecast.py) | AI 工作代偿的季度情景预测、回测与图表 |
 | [`mars_mode_stress_test.py`](mars_mode_stress_test.py) | 随时间增大环境扰动的压力测试 |
 | [`singularity_evolution.py`](singularity_evolution.py) | 结构重构干预 |
 | [`server.py`](server.py) | FastAPI 仿真接口 |
-| [`wandongyu-viz/`](wandongyu-viz/) | React 看板、预计算数据和先导报告 |
+| [`wandongyu-viz/`](wandongyu-viz/) | AI 预测交互图、配对实验看板和先导报告 |
 | [`tests/`](tests/) | 策略、环境和配对复现测试 |
 
 在仓库根目录运行后端测试。

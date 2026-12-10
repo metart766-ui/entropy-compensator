@@ -3,6 +3,7 @@ import { Player } from '@remotion/player';
 import { EvolutionVideo } from './components/EvolutionVideo';
 import { PromoVideo } from './components/PromoVideo';
 import PairedPilot from './components/PairedPilot';
+import AiCompensationForecast from './components/AiCompensationForecast';
 import './App.css';
 import { 
   Card, Statistic, Row, Col, Form, InputNumber,
@@ -28,6 +29,7 @@ import {
   ExclamationCircleOutlined,
   GithubOutlined,
   BarChartOutlined,
+  RiseOutlined,
 } from '@ant-design/icons';
 
 // Import data
@@ -465,8 +467,28 @@ const ExperimentReport = ({ stats, config, timeSeries }) => {
   );
 };
 
+const menuItems = [
+  { key: 'pilot', icon: <BarChartOutlined />, label: '配对实验' },
+  { key: 'ai-forecast', icon: <RiseOutlined />, label: 'AI 代偿预测' },
+  { key: 'overview', icon: <DashboardOutlined />, label: '仿真总览' },
+  { key: 'charts', icon: <LineChartOutlined />, label: '演化分析' },
+  { key: 'phase', icon: <ExperimentOutlined />, label: '相变图谱' },
+  { key: 'video', icon: <PlayCircleOutlined />, label: '视频回放' },
+  { key: 'report', icon: <FileTextOutlined />, label: '单次运行结果' },
+];
+
+function activeMenuFromHash() {
+  const key = window.location.hash.slice(1);
+  return menuItems.some((item) => item.key === key) ? key : 'pilot';
+}
+
 function App() {
-  const [activeMenu, setActiveMenu] = useState('pilot');
+  const [activeMenu, setActiveMenu] = useState(activeMenuFromHash);
+  React.useEffect(() => {
+    const navigate = () => setActiveMenu(activeMenuFromHash());
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
+  }, []);
   const [timeSeriesData, setTimeSeriesData] = useState(defaultTimeSeriesData);
   const [loading, setLoading] = useState(false);
   const [simulationError, setSimulationError] = useState('');
@@ -562,15 +584,6 @@ function App() {
     }));
   }, [timeSeriesData]);
 
-  const menuItems = [
-    { key: 'pilot', icon: <BarChartOutlined />, label: '配对实验' },
-    { key: 'overview', icon: <DashboardOutlined />, label: '仿真总览' },
-    { key: 'charts', icon: <LineChartOutlined />, label: '演化分析' },
-    { key: 'phase', icon: <ExperimentOutlined />, label: '相变图谱' },
-    { key: 'video', icon: <PlayCircleOutlined />, label: '视频回放' },
-    { key: 'report', icon: <FileTextOutlined />, label: '单次运行结果' },
-  ];
-
   return (
     <ConfigProvider theme={themeConfig}>
       <div className="lab-shell">
@@ -581,9 +594,9 @@ function App() {
           </div>
           <nav className="lab-nav" aria-label="实验室导航">
             {menuItems.map(({ key, icon, label }) => (
-              <button type="button" key={key} aria-current={key === activeMenu ? 'page' : undefined} onClick={() => setActiveMenu(key)}>
+              <a href={'#' + key} key={key} aria-current={key === activeMenu ? 'page' : undefined}>
                 <span aria-hidden="true">{icon}</span><span>{label}</span>
-              </button>
+              </a>
             ))}
           </nav>
           <a className="lab-source" href="https://github.com/metart766-ui/entropy-compensator" target="_blank" rel="noreferrer">
@@ -593,8 +606,9 @@ function App() {
 
         <main className={`lab-main${activeMenu === 'pilot' ? ' lab-main-pilot' : ''}`}>
           {activeMenu === 'pilot' && <PairedPilot />}
+          {activeMenu === 'ai-forecast' && <AiCompensationForecast />}
 
-          {activeMenu !== 'pilot' && (
+          {activeMenu !== 'pilot' && activeMenu !== 'ai-forecast' && (
             <header className="lab-view-heading">
               <h1>{menuItems.find(item => item.key === activeMenu)?.label}</h1>
               {loading && <Tag color="processing">计算中</Tag>}

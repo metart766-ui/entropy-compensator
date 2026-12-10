@@ -1,0 +1,26 @@
+{
+  "population": "US employed adults, ages 18 to 64",
+  "retrieved_on": "2026-12-11",
+  "sources": {
+    "author_attribution": "Alexander Bick, Adam Blandin, and David Deming. Real-Time Population Survey, via FRED, Federal Reserve Bank of St. Louis.",
+    "assisted_work_hours": "https://fred.stlouisfed.org/series/RPSGENAIASSISTWRKHRSALL",
+    "self_reported_time_saved": "https://fred.stlouisfed.org/series/RPSGENAITSALL",
+    "underlying_study": "https://doi.org/10.1287/mnsc.2025.02523"
+  },
+  "adoption": {
+    "flat": {"label": "Flat adoption", "ceiling": 0.35, "growth_multiplier": 0.00},
+    "slow": {"label": "Slow diffusion", "ceiling": 0.15, "growth_multiplier": 0.60},
+    "trend": {"label": "Trend continuation", "ceiling": 0.35, "growth_multiplier": 1.00},
+    "fast": {"label": "Fast diffusion", "ceiling": 0.60, "growth_multiplier": 1.60}
+  },
+  "workflows": {
+    "practice": {"label": "More human practice", "delegation_share": 0.15},
+    "mixed": {"label": "Mixed use", "delegation_share": 0.45},
+    "delegation": {"label": "More delegation", "delegation_share": 0.75}
+  },
+  "retention": {
+    "recovery_per_year": 0.40,
+    "decay_per_year": 0.65,
+    "coaching_gain": 0.35
+  }
+}
